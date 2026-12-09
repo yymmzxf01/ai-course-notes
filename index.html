@@ -1,0 +1,2028 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="人工智能应用第 1、2 讲课程学习笔记：DeepSeek API、Codex CLI、GitHub 仓库与 Skills。">
+  <meta name="theme-color" content="#102a43">
+  <title>人工智能应用｜第 1、2 讲课程学习笔记</title>
+  <style>
+    :root {
+      --ink: #172b3a;
+      --ink-soft: #4f6472;
+      --navy: #102a43;
+      --blue: #1769aa;
+      --blue-bright: #2f88c9;
+      --blue-pale: #e9f4fb;
+      --mint: #1c8b79;
+      --mint-pale: #e5f5f1;
+      --amber: #bb6b19;
+      --amber-pale: #fff3df;
+      --red: #a63f3f;
+      --red-pale: #fff0ef;
+      --paper: #f7f4ed;
+      --card: #fffdf8;
+      --line: #d8e0e3;
+      --code: #10202d;
+      --shadow: 0 18px 45px rgb(21 49 70 / 9%);
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --content: 1120px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 92px;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 3%, rgb(47 136 201 / 12%), transparent 28rem),
+        radial-gradient(circle at 90% 20%, rgb(28 139 121 / 9%), transparent 25rem),
+        var(--paper);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      font-size: 16px;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--blue);
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    ::selection {
+      color: var(--navy);
+      background: #bce4f7;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -80px;
+      left: 20px;
+      z-index: 100;
+      padding: 10px 16px;
+      color: #fff;
+      background: var(--navy);
+      border-radius: 0 0 10px 10px;
+      transition: top 160ms ease;
+    }
+
+    .skip-link:focus {
+      top: 0;
+    }
+
+    .reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 90;
+      width: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--mint), var(--blue-bright));
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      border-bottom: 1px solid rgb(216 224 227 / 85%);
+      background: rgb(247 244 237 / 88%);
+      backdrop-filter: blur(15px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(calc(100% - 40px), var(--content));
+      min-height: 72px;
+      margin: 0 auto;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      color: #fff;
+      background: var(--navy);
+      border-radius: 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1rem;
+      letter-spacing: 0;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .site-nav a {
+      padding: 8px 11px;
+      color: var(--ink-soft);
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 650;
+      text-decoration: none;
+      transition: color 160ms ease, background-color 160ms ease;
+    }
+
+    .site-nav a:hover,
+    .site-nav a[aria-current="true"] {
+      color: var(--blue);
+      background: var(--blue-pale);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 92px 0 80px;
+    }
+
+    .hero::after {
+      position: absolute;
+      right: -170px;
+      bottom: -250px;
+      width: 600px;
+      height: 600px;
+      border: 1px solid rgb(23 105 170 / 11%);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 55px rgb(23 105 170 / 3%),
+        0 0 0 110px rgb(23 105 170 / 2%);
+      content: "";
+      pointer-events: none;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      width: min(calc(100% - 40px), var(--content));
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 22px;
+      color: var(--blue);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 28px;
+      height: 2px;
+      background: currentColor;
+      content: "";
+    }
+
+    .hero h1 {
+      max-width: 920px;
+      margin: 0;
+      color: var(--navy);
+      font-family: "STSong", "SimSun", Georgia, serif;
+      font-size: clamp(2.55rem, 6vw, 5.25rem);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+    }
+
+    .hero h1 em {
+      color: var(--blue);
+      font-style: normal;
+    }
+
+    .hero-lead {
+      max-width: 760px;
+      margin: 28px 0 0;
+      color: var(--ink-soft);
+      font-size: clamp(1.05rem, 2vw, 1.22rem);
+      line-height: 1.85;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 32px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      color: var(--ink-soft);
+      background: rgb(255 253 248 / 82%);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 650;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--mint);
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgb(28 139 121 / 12%);
+    }
+
+    .learning-path {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 58px;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: rgb(255 253 248 / 76%);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .learning-path li {
+      position: relative;
+      min-height: 154px;
+      padding: 26px 24px;
+    }
+
+    .learning-path li:not(:last-child) {
+      border-right: 1px solid var(--line);
+    }
+
+    .path-index {
+      display: block;
+      margin-bottom: 17px;
+      color: var(--blue);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .learning-path strong {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--navy);
+      font-size: 1.02rem;
+    }
+
+    .learning-path span {
+      color: var(--ink-soft);
+      font-size: 0.85rem;
+    }
+
+    .content-wrap {
+      width: min(calc(100% - 40px), var(--content));
+      margin: 0 auto;
+      padding-bottom: 90px;
+    }
+
+    .section {
+      padding: 86px 0 16px;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 50px;
+      align-items: end;
+      margin-bottom: 36px;
+    }
+
+    .section-kicker {
+      margin: 0 0 10px;
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      color: var(--navy);
+      font-family: "STSong", "SimSun", Georgia, serif;
+      font-size: clamp(2rem, 4vw, 3.45rem);
+      letter-spacing: -0.035em;
+      line-height: 1.16;
+    }
+
+    .section-head p {
+      max-width: 640px;
+      margin: 0;
+      color: var(--ink-soft);
+    }
+
+    .lecture-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 14px;
+      color: var(--mint);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .lecture-label::after {
+      width: 42px;
+      height: 1px;
+      background: currentColor;
+      content: "";
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .overview-card {
+      position: relative;
+      min-height: 260px;
+      padding: 34px;
+      overflow: hidden;
+      color: #fff;
+      background: var(--navy);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .overview-card:nth-child(2) {
+      color: var(--navy);
+      background: #dceeea;
+    }
+
+    .overview-card::after {
+      position: absolute;
+      right: -30px;
+      bottom: -70px;
+      width: 180px;
+      height: 180px;
+      border: 1px solid rgb(255 255 255 / 16%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 28px rgb(255 255 255 / 4%);
+      content: "";
+    }
+
+    .overview-card:nth-child(2)::after {
+      border-color: rgb(16 42 67 / 13%);
+      box-shadow: 0 0 0 28px rgb(16 42 67 / 4%);
+    }
+
+    .overview-number {
+      display: inline-flex;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+      color: var(--navy);
+      background: #fff;
+      border-radius: 11px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+    }
+
+    .overview-card:nth-child(2) .overview-number {
+      color: #fff;
+      background: var(--navy);
+    }
+
+    .overview-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.35rem;
+      line-height: 1.4;
+    }
+
+    .overview-card p {
+      position: relative;
+      z-index: 1;
+      max-width: 450px;
+      margin: 0;
+      opacity: 0.82;
+    }
+
+    .goal-card {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 22px;
+      margin-bottom: 20px;
+      padding: 28px 32px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .goal-icon {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      color: var(--blue);
+      background: var(--blue-pale);
+      border-radius: 13px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .goal-card h3 {
+      margin: 0 0 7px;
+      color: var(--navy);
+      font-size: 1.02rem;
+    }
+
+    .goal-card p {
+      margin: 0;
+      color: var(--ink-soft);
+    }
+
+    .subsection {
+      margin-top: 48px;
+    }
+
+    .subsection-title {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin: 0 0 20px;
+      color: var(--navy);
+      font-size: 1.35rem;
+    }
+
+    .subsection-title span {
+      color: var(--blue);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .concept-card {
+      padding: 25px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .concept-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+    }
+
+    .concept-card h4 {
+      margin: 0 0 12px;
+      color: var(--navy);
+      font-size: 1rem;
+    }
+
+    .concept-card p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.91rem;
+    }
+
+    .concept-card code,
+    .inline-code {
+      padding: 2px 6px;
+      color: var(--blue);
+      background: var(--blue-pale);
+      border-radius: 5px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.88em;
+    }
+
+    .steps {
+      position: relative;
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 20px;
+      padding-bottom: 25px;
+    }
+
+    .step:last-child {
+      padding-bottom: 0;
+    }
+
+    .step::before {
+      position: absolute;
+      top: 47px;
+      bottom: 2px;
+      left: 26px;
+      width: 1px;
+      background: var(--line);
+      content: "";
+    }
+
+    .step:last-child::before {
+      display: none;
+    }
+
+    .step-number {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      width: 52px;
+      height: 52px;
+      place-items: center;
+      color: var(--blue);
+      background: var(--blue-pale);
+      border: 5px solid var(--paper);
+      border-radius: 50%;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+    }
+
+    .step-body {
+      padding: 14px 20px 15px;
+      background: rgb(255 253 248 / 65%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .step-body strong {
+      color: var(--navy);
+    }
+
+    .step-body p {
+      margin: 4px 0 0;
+      color: var(--ink-soft);
+    }
+
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .code-card {
+      overflow: hidden;
+      background: var(--code);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow);
+    }
+
+    .code-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      color: #b6cad6;
+      background: #0b1822;
+      border-bottom: 1px solid rgb(255 255 255 / 8%);
+      font-size: 0.78rem;
+    }
+
+    .window-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .window-dots i {
+      width: 8px;
+      height: 8px;
+      background: #587384;
+      border-radius: 50%;
+    }
+
+    .copy-button {
+      padding: 5px 10px;
+      color: #d7e7ef;
+      background: rgb(255 255 255 / 7%);
+      border: 1px solid rgb(255 255 255 / 12%);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.75rem;
+    }
+
+    .copy-button:hover {
+      background: rgb(255 255 255 / 13%);
+    }
+
+    .code-card pre {
+      margin: 0;
+      padding: 25px;
+      overflow-x: auto;
+      color: #dbe9f0;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.8;
+      tab-size: 2;
+    }
+
+    .code-card .comment {
+      color: #7fa1b4;
+    }
+
+    .code-card .key {
+      color: #8bd5ca;
+    }
+
+    .code-card .string {
+      color: #f5c98b;
+    }
+
+    .callout {
+      padding: 25px;
+      background: var(--amber-pale);
+      border: 1px solid #eed6ad;
+      border-radius: var(--radius-md);
+    }
+
+    .callout.blue {
+      background: var(--blue-pale);
+      border-color: #c4dfef;
+    }
+
+    .callout.mint {
+      background: var(--mint-pale);
+      border-color: #c6e7df;
+    }
+
+    .callout-label {
+      display: block;
+      margin-bottom: 11px;
+      color: var(--amber);
+      font-size: 0.75rem;
+      font-weight: 850;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .callout.blue .callout-label {
+      color: var(--blue);
+    }
+
+    .callout.mint .callout-label {
+      color: var(--mint);
+    }
+
+    .callout h4 {
+      margin: 0 0 9px;
+      color: var(--navy);
+      font-size: 1.05rem;
+    }
+
+    .callout p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+    }
+
+    .callout ul {
+      margin: 0;
+      padding-left: 1.2em;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+    }
+
+    .callout li + li {
+      margin-top: 8px;
+    }
+
+    .paradigm {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 22px;
+      align-items: center;
+      padding: 32px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+    }
+
+    .paradigm-block {
+      padding: 20px;
+      background: var(--paper);
+      border-radius: var(--radius-md);
+    }
+
+    .paradigm-block.accent {
+      color: #fff;
+      background: var(--navy);
+    }
+
+    .paradigm-block small {
+      display: block;
+      margin-bottom: 8px;
+      opacity: 0.65;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .paradigm-block strong {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 1.03rem;
+    }
+
+    .paradigm-block span {
+      display: block;
+      opacity: 0.76;
+      font-size: 0.87rem;
+    }
+
+    .paradigm-arrow {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      color: var(--blue);
+      background: var(--blue-pale);
+      border-radius: 50%;
+      font-size: 1.15rem;
+    }
+
+    .case-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      overflow: hidden;
+      color: #fff;
+      background: var(--navy);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .case-copy {
+      padding: 38px;
+    }
+
+    .case-copy .lecture-label {
+      color: #7ee0cb;
+    }
+
+    .case-copy h3 {
+      margin: 0 0 16px;
+      font-family: "STSong", "SimSun", Georgia, serif;
+      font-size: clamp(1.9rem, 3vw, 2.7rem);
+      line-height: 1.2;
+    }
+
+    .case-copy p {
+      margin: 0;
+      color: #c7d5df;
+    }
+
+    .case-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 26px;
+    }
+
+    .case-features span {
+      padding: 6px 11px;
+      color: #d8e6ed;
+      background: rgb(255 255 255 / 8%);
+      border: 1px solid rgb(255 255 255 / 10%);
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .case-visual {
+      position: relative;
+      display: grid;
+      min-height: 330px;
+      place-items: center;
+      overflow: hidden;
+      background:
+        linear-gradient(rgb(255 255 255 / 4%) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(255 255 255 / 4%) 1px, transparent 1px),
+        #173b59;
+      background-size: 28px 28px;
+    }
+
+    .case-visual::before {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      background: rgb(47 136 201 / 23%);
+      border-radius: 50%;
+      filter: blur(48px);
+      content: "";
+    }
+
+    .browser-mock {
+      position: relative;
+      width: min(82%, 390px);
+      padding: 16px;
+      background: rgb(255 253 248 / 95%);
+      border-radius: 19px;
+      box-shadow: 0 25px 65px rgb(3 16 26 / 35%);
+      transform: rotate(-2deg);
+    }
+
+    .browser-bar {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 18px;
+    }
+
+    .browser-bar i {
+      width: 7px;
+      height: 7px;
+      background: #b6c4ca;
+      border-radius: 50%;
+    }
+
+    .mock-grid {
+      display: grid;
+      grid-template-columns: 1fr 0.72fr;
+      gap: 10px;
+    }
+
+    .mock-panel {
+      min-height: 82px;
+      padding: 12px;
+      background: #e9f1f4;
+      border-radius: 10px;
+    }
+
+    .mock-panel.wide {
+      grid-column: 1 / -1;
+      min-height: 100px;
+    }
+
+    .mock-line {
+      height: 6px;
+      margin-bottom: 7px;
+      background: #9eb5c1;
+      border-radius: 9px;
+    }
+
+    .mock-line.short {
+      width: 42%;
+      background: #2f88c9;
+    }
+
+    .mock-chart {
+      position: relative;
+      height: 73px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #d5e8f1, #edf5f7);
+      border-radius: 8px;
+    }
+
+    .mock-chart::after {
+      position: absolute;
+      inset: 17px 10px -20px;
+      border: 2px solid #1c8b79;
+      border-radius: 50%;
+      content: "";
+    }
+
+    .risk-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .risk-card {
+      padding: 24px;
+      background: var(--red-pale);
+      border: 1px solid #f0d0ce;
+      border-radius: var(--radius-md);
+    }
+
+    .risk-card .risk-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      margin-bottom: 19px;
+      color: #fff;
+      background: var(--red);
+      border-radius: 50%;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .risk-card h4 {
+      margin: 0 0 8px;
+      color: #7e3434;
+      font-size: 0.98rem;
+    }
+
+    .risk-card p {
+      margin: 0;
+      color: #805e5e;
+      font-size: 0.87rem;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+    }
+
+    .term-card {
+      grid-column: span 2;
+      min-height: 190px;
+      padding: 24px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .term-card.wide {
+      grid-column: span 3;
+    }
+
+    .term-card small {
+      color: var(--blue);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .term-card h3 {
+      margin: 20px 0 8px;
+      color: var(--navy);
+      font-size: 1.05rem;
+    }
+
+    .term-card p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.88rem;
+    }
+
+    .github-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .github-step {
+      position: relative;
+      min-height: 180px;
+      padding: 25px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .github-step-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      margin-bottom: 24px;
+      color: #fff;
+      background: var(--blue);
+      border-radius: 9px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .github-step h4 {
+      margin: 0 0 7px;
+      color: var(--navy);
+      font-size: 0.96rem;
+    }
+
+    .github-step p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.87rem;
+    }
+
+    .github-step code {
+      color: var(--blue);
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 0.84rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .compare-table {
+      width: 100%;
+      min-width: 660px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .compare-table th,
+    .compare-table td {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .compare-table thead th {
+      color: var(--ink-soft);
+      background: #f0eee7;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .compare-table tbody th {
+      color: var(--navy);
+      font-size: 0.88rem;
+    }
+
+    .compare-table td {
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+    }
+
+    .compare-table td.highlight {
+      color: var(--navy);
+      background: var(--blue-pale);
+      font-weight: 650;
+    }
+
+    .assignment-card {
+      position: relative;
+      overflow: hidden;
+      padding: 36px;
+      color: #fff;
+      background: var(--mint);
+      border-radius: var(--radius-lg);
+    }
+
+    .assignment-card::after {
+      position: absolute;
+      top: -110px;
+      right: -60px;
+      width: 270px;
+      height: 270px;
+      border: 1px solid rgb(255 255 255 / 20%);
+      border-radius: 50%;
+      box-shadow: 0 0 0 38px rgb(255 255 255 / 4%);
+      content: "";
+    }
+
+    .assignment-card small {
+      display: block;
+      margin-bottom: 12px;
+      color: #b9f2e4;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .assignment-card h3 {
+      position: relative;
+      z-index: 1;
+      max-width: 750px;
+      margin: 0 0 12px;
+      font-family: "STSong", "SimSun", Georgia, serif;
+      font-size: clamp(1.55rem, 3vw, 2.15rem);
+      line-height: 1.35;
+    }
+
+    .assignment-card p {
+      position: relative;
+      z-index: 1;
+      max-width: 800px;
+      margin: 0;
+      color: #d8f8f1;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .summary-card {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 18px;
+      padding: 27px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+    }
+
+    .summary-index {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      color: var(--blue);
+      background: var(--blue-pale);
+      border-radius: 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+    }
+
+    .summary-card h3 {
+      margin: 0 0 8px;
+      color: var(--navy);
+      font-size: 1rem;
+    }
+
+    .summary-card p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.91rem;
+    }
+
+    .closing-note {
+      margin-top: 20px;
+      padding: 26px 30px;
+      color: var(--navy);
+      background: #e7e3d8;
+      border-radius: var(--radius-md);
+      text-align: center;
+    }
+
+    .closing-note strong {
+      color: var(--blue);
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--line);
+      background: rgb(255 253 248 / 65%);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: min(calc(100% - 40px), var(--content));
+      min-height: 110px;
+      margin: 0 auto;
+      gap: 24px;
+      color: var(--ink-soft);
+      font-size: 0.82rem;
+    }
+
+    .back-to-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      color: var(--blue);
+      background: var(--blue-pale);
+      border: 0;
+      border-radius: 9px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .back-to-top:hover {
+      color: #fff;
+      background: var(--blue);
+    }
+
+    @media (max-width: 980px) {
+      .site-nav {
+        display: none;
+      }
+
+      .learning-path {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .learning-path li:nth-child(2) {
+        border-right: 0;
+      }
+
+      .learning-path li:nth-child(-n+2) {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .section-head {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .concept-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .concept-card {
+        min-height: 0;
+      }
+
+      .split-layout,
+      .case-card {
+        grid-template-columns: 1fr;
+      }
+
+      .glossary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .term-card,
+      .term-card.wide {
+        grid-column: auto;
+      }
+
+      .github-steps {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 720px) {
+      html {
+        scroll-padding-top: 78px;
+      }
+
+      body {
+        font-size: 15px;
+      }
+
+      .header-inner {
+        min-height: 62px;
+      }
+
+      .hero {
+        padding: 65px 0 58px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.35rem, 12vw, 3.5rem);
+      }
+
+      .learning-path,
+      .overview-grid,
+      .risk-grid,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .learning-path li {
+        min-height: auto;
+        border-right: 0 !important;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .learning-path li:last-child {
+        border-bottom: 0;
+      }
+
+      .section {
+        padding-top: 64px;
+      }
+
+      .goal-card {
+        grid-template-columns: 1fr;
+        padding: 24px;
+      }
+
+      .step {
+        grid-template-columns: 45px 1fr;
+        gap: 13px;
+      }
+
+      .step-number {
+        width: 43px;
+        height: 43px;
+        border-width: 4px;
+        font-size: 0.82rem;
+      }
+
+      .step::before {
+        top: 40px;
+        left: 21px;
+      }
+
+      .paradigm {
+        grid-template-columns: 1fr;
+      }
+
+      .paradigm-arrow {
+        transform: rotate(90deg);
+        margin: 0 auto;
+      }
+
+      .case-copy {
+        padding: 28px;
+      }
+
+      .case-visual {
+        min-height: 290px;
+      }
+
+      .glossary-grid,
+      .github-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .term-card,
+      .github-step {
+        min-height: auto;
+      }
+
+      .assignment-card {
+        padding: 28px;
+      }
+
+      .summary-card {
+        grid-template-columns: 38px 1fr;
+        padding: 22px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        justify-content: center;
+        padding: 28px 0;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      .site-header,
+      .reading-progress,
+      .back-to-top,
+      .copy-button {
+        display: none !important;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .hero {
+        padding: 30px 0;
+      }
+
+      .section {
+        padding-top: 36px;
+      }
+
+      .overview-card,
+      .case-card,
+      .code-card,
+      .assignment-card {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="返回页面顶部">
+        <span class="brand-mark" aria-hidden="true">AI</span>
+        <span>Study Notes</span>
+      </a>
+      <nav class="site-nav" aria-label="页面导航">
+        <a href="#overview">课程概述</a>
+        <a href="#lecture-1">第 1 讲</a>
+        <a href="#lecture-2">第 2 讲</a>
+        <a href="#reflection">学习小结</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero" id="top" aria-labelledby="page-title">
+      <div class="hero-inner">
+        <p class="eyebrow">人工智能应用 · 课程学习笔记</p>
+        <h1 id="page-title">从想法到网页，<br>再让成果<em>留在 GitHub</em>。</h1>
+        <p class="hero-lead">
+          第 1、2 讲学习记录：使用 DeepSeek API 与 Codex CLI 生成可运行网页，
+          并通过 GitHub 仓库完成代码、笔记和任务流程的归档。
+        </p>
+        <div class="hero-meta" aria-label="笔记信息">
+          <span class="pill"><i class="pill-dot" aria-hidden="true"></i>2 讲完整归档</span>
+          <span class="pill">DeepSeek API · Codex CLI</span>
+          <span class="pill">GitHub · Skills</span>
+        </div>
+
+        <ol class="learning-path" aria-label="课程实践路径">
+          <li>
+            <span class="path-index">01 / IDEA</span>
+            <strong>明确想法</strong>
+            <span>确定职业规划网页目标</span>
+          </li>
+          <li>
+            <span class="path-index">02 / BUILD</span>
+            <strong>AI 编写</strong>
+            <span>DeepSeek 接入 Codex CLI</span>
+          </li>
+          <li>
+            <span class="path-index">03 / VERIFY</span>
+            <strong>运行检查</strong>
+            <span>先测试，再执行正式任务</span>
+          </li>
+          <li>
+            <span class="path-index">04 / ARCHIVE</span>
+            <strong>GitHub 归档</strong>
+            <span>提交代码与完整学习笔记</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="content-wrap">
+      <section class="section" id="overview" aria-labelledby="overview-title">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Course Overview</p>
+            <h2 id="overview-title">课程概述</h2>
+          </div>
+          <p>
+            两讲围绕同一个目标展开：把想法转变为可直接运行的网页，并让代码与笔记拥有可追溯、可分享的归档。
+            课程强调从最小可运行版本开始，在安全配置和持续迭代中完成实践。
+          </p>
+        </div>
+
+        <div class="overview-grid">
+          <article class="overview-card">
+            <span class="overview-number">01</span>
+            <h3>借助 AI，把想法变成网页</h3>
+            <p>
+              DeepSeek 提供兼容 OpenAI 的接口，Codex CLI 负责读取文件、执行命令和检查结果。
+              将 DeepSeek 配置为模型后端，便可协助生成职业规划网页。
+            </p>
+          </article>
+          <article class="overview-card">
+            <span class="overview-number">02</span>
+            <h3>使用 GitHub，让学习成果可追溯</h3>
+            <p>
+              仓库保存全部修改历史，提交记录说明改动，README 介绍项目首页。
+              通过合理目录与 Skills 流程，将笔记、代码和 AI 工作规范一起归档。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="lecture-1" aria-labelledby="lecture-1-title">
+        <div class="section-head">
+          <div>
+            <span class="lecture-label">Lecture 01</span>
+            <h2 id="lecture-1-title">DeepSeek API + Codex CLI 生成网页</h2>
+          </div>
+          <p>
+            将代码编写交给 AI，借助 DeepSeek 大模型和 Codex 命令行编程助手，
+            让职业规划网站的想法转化为可以直接打开运行的网页。
+          </p>
+        </div>
+
+        <article class="goal-card">
+          <div class="goal-icon" aria-hidden="true">G</div>
+          <div>
+            <h3>课程目标</h3>
+            <p>
+              借助 DeepSeek 和 Codex CLI 完成网页生成，减少手写大量复杂代码的工作量，
+              并通过实际运行结果检查任务是否完成。
+            </p>
+          </div>
+        </article>
+
+        <div class="subsection">
+          <h3 class="subsection-title"><span>01</span>核心概念</h3>
+          <div class="concept-grid">
+            <article class="concept-card">
+              <h4>大模型 API</h4>
+              <p>
+                DeepSeek 提供兼容 OpenAI 的接口。将 <code>base_url</code> 指向 DeepSeek，
+                并把模型名称改为 <code>deepseek-chat</code>，原本适配 OpenAI 的工具就可以调用 DeepSeek。
+              </p>
+            </article>
+            <article class="concept-card">
+              <h4>Codex CLI</h4>
+              <p>
+                OpenAI 的命令行编程智能体，可以读取本地文件、执行命令，
+                并自行检查运行结果。
+              </p>
+            </article>
+            <article class="concept-card">
+              <h4>模型对接</h4>
+              <p>
+                Codex CLI 支持自定义 model provider，依靠兼容协议使用 DeepSeek 作为后端，
+                从而降低调用成本。
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3 class="subsection-title"><span>02</span>配置流程</h3>
+          <ol class="steps">
+            <li class="step">
+              <span class="step-number">1</span>
+              <div class="step-body">
+                <strong>创建并保存 API Key</strong>
+                <p>在 DeepSeek 开放平台创建 API Key。密钥只展示一次，生成后立刻复制保存。</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-number">2</span>
+              <div class="step-body">
+                <strong>全局安装 Codex CLI</strong>
+                <p>在本机完成 Codex CLI 的全局安装，使其能够在命令行中调用。</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-number">3</span>
+              <div class="step-body">
+                <strong>编写配置文件</strong>
+                <p>在配置目录填写提供商名称、base_url、环境变量名和默认模型。</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-number">4</span>
+              <div class="step-body">
+                <strong>安全保存密钥</strong>
+                <p>API Key 只放在环境变量中，不能明文写进代码、配置文件，更不能提交到仓库。</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-number">5</span>
+              <div class="step-body">
+                <strong>测试连通性</strong>
+                <p>先用简单指令确认调用正常，再开始网页生成等正式任务。</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div class="subsection">
+          <h3 class="subsection-title"><span>03</span>配置示例</h3>
+          <div class="split-layout">
+            <div class="code-card">
+              <div class="code-toolbar">
+                <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <button class="copy-button" type="button" data-copy-target="config-code">复制配置</button>
+              </div>
+              <pre id="config-code" aria-label="Codex CLI 配置示例"><code><span class="comment"># Codex CLI 配置示例：字段值按实际环境填写</span>
+<span class="key">model</span> = <span class="string">"deepseek-chat"</span>
+<span class="key">model_provider</span> = <span class="string">"deepseek"</span>
+
+[model_providers.deepseek]
+<span class="key">name</span> = <span class="string">"DeepSeek"</span>
+<span class="key">base_url</span> = <span class="string">"&lt;DeepSeek 提供的 OpenAI 兼容接口地址&gt;"</span>
+<span class="key">env_key</span> = <span class="string">"DEEPSEEK_API_KEY"</span></code></pre>
+            </div>
+            <aside class="callout" aria-label="配置安全要求">
+              <span class="callout-label">Security First</span>
+              <h4>密钥只留在环境变量中</h4>
+              <ul>
+                <li>配置文件和代码只引用环境变量名。</li>
+                <li>环境变量名为 <span class="inline-code">DEEPSEEK_API_KEY</span>。</li>
+                <li>完成配置后，先执行简单连通测试。</li>
+                <li>确认正常后，再进行正式网页生成任务。</li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3 class="subsection-title"><span>04</span>开发范式</h3>
+          <div class="paradigm">
+            <div class="paradigm-block">
+              <small>避免</small>
+              <strong>一次性构建庞大系统</strong>
+              <span>功能过多容易导致代码残缺，问题也更难定位。</span>
+            </div>
+            <span class="paradigm-arrow" aria-hidden="true">→</span>
+            <div class="paradigm-block accent">
+              <small>采用</small>
+              <strong>先完成最小可运行版本</strong>
+              <span>确认基本流程正常后，再逐步增加功能并持续验证。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3 class="subsection-title"><span>05</span>课程案例</h3>
+          <article class="case-card">
+            <div class="case-copy">
+              <span class="lecture-label">Single-file HTML</span>
+              <h3>职业决策台</h3>
+              <p>
+                课程最终产出单文件 HTML 网页，数据保存在浏览器本地。
+                网页不依赖复杂项目结构，双击文件即可在浏览器中打开。
+              </p>
+              <div class="case-features" aria-label="课程案例功能">
+                <span>七条职业通道对比</span>
+                <span>条件判定</span>
+                <span>六维指标评分</span>
+                <span>热力矩阵</span>
+                <span>雷达图</span>
+                <span>浏览器本地数据</span>
+              </div>
+            </div>
+            <div class="case-visual" aria-hidden="true">
+              <div class="browser-mock">
+                <div class="browser-bar"><i></i><i></i><i></i></div>
+                <div class="mock-grid">
+                  <div class="mock-panel">
+                    <div class="mock-line short"></div>
+                    <div class="mock-line"></div>
+                    <div class="mock-line"></div>
+                  </div>
+                  <div class="mock-panel">
+                    <div class="mock-chart"></div>
+                  </div>
+                  <div class="mock-panel wide">
+                    <div class="mock-line short"></div>
+                    <div class="mock-line"></div>
+                    <div class="mock-line"></div>
+                    <div class="mock-line"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="subsection">
+          <h3 class="subsection-title"><span>06</span>实操风险</h3>
+          <div class="risk-grid">
+            <article class="risk-card">
+              <span class="risk-icon" aria-hidden="true">!</span>
+              <h4>密钥泄露</h4>
+              <p>API Key 明文出现在代码、配置文件或公开仓库中。</p>
+            </article>
+            <article class="risk-card">
+              <span class="risk-icon" aria-hidden="true">!</span>
+              <h4>跳过测试</h4>
+              <p>未确认 API 与 Codex CLI 连通，就直接运行复杂任务。</p>
+            </article>
+            <article class="risk-card">
+              <span class="risk-icon" aria-hidden="true">!</span>
+              <h4>需求过多</h4>
+              <p>一次性提出太多需求，导致生成代码残缺，难以修正。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="lecture-2" aria-labelledby="lecture-2-title">
+        <div class="section-head">
+          <div>
+            <span class="lecture-label">Lecture 02</span>
+            <h2 id="lecture-2-title">GitHub 仓库搭建、笔记归档与 Skills</h2>
+          </div>
+          <p>
+            使用 GitHub 做版本管理和公开归档，让笔记与代码可回看、可分享、可核验。
+            本讲对应作业二：人工智能应用笔记上传部署完成。
+          </p>
+        </div>
+
+        <article class="goal-card">
+          <div class="goal-icon" aria-hidden="true">G</div>
+          <div>
+            <h3>课程目标</h3>
+            <p>
+              将只保存在本地、容易丢失且无法追溯的代码与笔记上传到 GitHub，
+              形成可以长期保存和公开展示的学习档案。
+            </p>
+          </div>
+        </article>
+
+        <div class="subsection">
+          <h3 class="subsection-title"><span>01</span>名词详解</h3>
+          <div class="glossary-grid">
+            <article class="term-card">
+              <small>Repository</small>
+              <h3>仓库</h3>
+              <p>线上项目文件夹，会自动保存项目的全部修改历史。</p>
+            </article>
+            <article class="term-card">
+              <small>Commit</small>
+              <h3>提交</h3>
+              <p>一次存档记录，提交说明需要清楚写明改动内容。</p>
+            </article>
+            <article class="term-card">
+              <small>Branch</small>
+              <h3>分支</h3>
+              <p>用于版本管理的分支，新建仓库默认主分支为 <code>main</code>。</p>
+            </article>
+            <article class="term-card">
+              <small>README</small>
+              <h3>仓库首页</h3>
+              <p>仓库首页展示文件，用来介绍仓库的基本信息与内容。</p>
+            </article>
+            <article class="term-card wide">
+              <small>AI Workflow</small>
+              <h3>Skills</h3>
+              <p>
+                将一类任务的完整流程打包成技能包，包含适用场景、工具调用顺序和输出规范。
+                Skills 是给 AI 的指导书，不等于一句简单提示词。
+              </p>
+            </article>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3 class="subsection-title"><span>02</span>网页操作步骤</h3>
+          <ol class="github-steps">
+            <li class="github-step">
+              <span class="github-step-number">1</span>
+              <h4>新建仓库</h4>
+              <p>点击右上角加号 → New repository。</p>
+            </li>
+            <li class="github-step">
+              <span class="github-step-number">2</span>
+              <h4>填写信息</h4>
+              <p>填写仓库名称、描述，选择 Public，勾选 Add a README file。</p>
+            </li>
+            <li class="github-step">
+              <span class="github-step-number">3</span>
+              <h4>创建仓库</h4>
+              <p>确认设置后创建仓库。</p>
+            </li>
+            <li class="github-step">
+              <span class="github-step-number">4</span>
+              <h4>创建文件</h4>
+              <p>选择 Add file → Create new file。</p>
+            </li>
+            <li class="github-step">
+              <span class="github-step-number">5</span>
+              <h4>规划目录</h4>
+              <p>文件名可以带上路径，例如 <code>notes/01.md</code>，GitHub 会自动生成目录。</p>
+            </li>
+            <li class="github-step">
+              <span class="github-step-number">6</span>
+              <h4>提交内容</h4>
+              <p>粘贴内容，填写提交说明，再点击 Commit changes 完成提交。</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="subsection">
+          <h3 class="subsection-title"><span>03</span>Skills 辨析</h3>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th scope="col">对比项</th>
+                  <th scope="col">简单提示词</th>
+                  <th scope="col">Skills</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">内容范围</th>
+                  <td>通常只描述单次任务要求</td>
+                  <td class="highlight">将一类任务的完整流程打包</td>
+                </tr>
+                <tr>
+                  <th scope="row">流程说明</th>
+                  <td>一般没有固定的工具调用顺序</td>
+                  <td class="highlight">明确适用场景、工具调用顺序和输出规范</td>
+                </tr>
+                <tr>
+                  <th scope="row">使用定位</th>
+                  <td>一次性的指令</td>
+                  <td class="highlight">指导 AI 完成一类任务的工作说明书</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <h3 class="subsection-title"><span>04</span>规范与作业</h3>
+          <div class="split-layout">
+            <div class="callout mint">
+              <span class="callout-label">Repository Rules</span>
+              <h4>让仓库保持清晰和安全</h4>
+              <ul>
+                <li>提交备注要清楚说明本次改动。</li>
+                <li>提前规划目录，保持笔记与代码结构合理。</li>
+                <li>私密内容不要上传到公开仓库。</li>
+              </ul>
+            </div>
+            <article class="assignment-card">
+              <small>Homework 02</small>
+              <h3>人工智能应用笔记上传部署完成</h3>
+              <p>
+                在 GitHub 公开仓库中归档课程笔记与相关代码，并通过 README 介绍仓库内容，
+                最终形成可回看、可分享、可核验的学习成果。
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="reflection" aria-labelledby="reflection-title">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Reflection</p>
+            <h2 id="reflection-title">个人学习小结</h2>
+          </div>
+          <p>
+            对课程内容的理解、方法上的收获，以及后续准备执行的实践步骤。
+          </p>
+        </div>
+
+        <div class="summary-grid">
+          <article class="summary-card">
+            <span class="summary-index">01</span>
+            <div>
+              <h3>我的理解</h3>
+              <p>
+                使用 AI 生成网页，并不代表可以忽略配置和检查。API 对接、密钥保护和连通性测试仍是基础；
+                AI 减少重复编码工作，人仍需明确需求、控制范围并验证结果。
+              </p>
+            </div>
+          </article>
+          <article class="summary-card">
+            <span class="summary-index">02</span>
+            <div>
+              <h3>学到的思路</h3>
+              <p>
+                开发应先完成最小可运行版本，再逐步扩展；成果应及时通过 GitHub 提交和归档。
+                清晰的提交说明、目录结构与 README，能让修改过程可追溯，也方便他人核验。
+              </p>
+            </div>
+          </article>
+          <article class="summary-card">
+            <span class="summary-index">03</span>
+            <div>
+              <h3>后续实操计划</h3>
+              <p>
+                完成 Codex CLI 与 DeepSeek 配置，将密钥放入环境变量并测试连通；
+                生成单文件“职业决策台”；再建立 GitHub 仓库，编写 README，并通过
+                <span class="inline-code">notes/</span> 目录归档笔记。
+              </p>
+            </div>
+          </article>
+          <article class="summary-card">
+            <span class="summary-index">04</span>
+            <div>
+              <h3>需要留意的风险</h3>
+              <p>
+                不泄露 API Key，不跳过配置测试，也不一次提出过多需求。
+                公开仓库上传前要检查内容，避免提交私密信息或敏感配置。
+              </p>
+            </div>
+          </article>
+        </div>
+
+        <div class="closing-note">
+          先把成果做到<strong>可以运行</strong>，再让它持续<strong>可以追溯</strong>。
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>人工智能应用 · 第 1、2 讲课程学习笔记</span>
+      <a class="back-to-top" href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const progress = document.querySelector("#reading-progress");
+      const navLinks = [...document.querySelectorAll(".site-nav a")];
+      const sections = navLinks
+        .map((link) => document.querySelector(link.getAttribute("href")))
+        .filter(Boolean);
+
+      const updateProgress = () => {
+        const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+        const ratio = scrollable > 0 ? window.scrollY / scrollable : 0;
+        progress.style.width = `${Math.min(Math.max(ratio, 0), 1) * 100}%`;
+      };
+
+      updateProgress();
+      window.addEventListener("scroll", updateProgress, { passive: true });
+      window.addEventListener("resize", updateProgress);
+
+      if ("IntersectionObserver" in window) {
+        const sectionObserver = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((entry) => entry.isIntersecting)
+              .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+            if (!visible) return;
+            navLinks.forEach((link) => {
+              const active = link.getAttribute("href") === `#${visible.target.id}`;
+              if (active) {
+                link.setAttribute("aria-current", "true");
+              } else {
+                link.removeAttribute("aria-current");
+              }
+            });
+          },
+          { rootMargin: "-20% 0px -60% 0px", threshold: [0.1, 0.3, 0.6] }
+        );
+
+        sections.forEach((section) => sectionObserver.observe(section));
+      }
+
+      document.querySelectorAll("[data-copy-target]").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const target = document.querySelector(`#${button.dataset.copyTarget}`);
+          if (!target) return;
+
+          const text = target.innerText;
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "已复制";
+          } catch {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.setAttribute("readonly", "");
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            textarea.remove();
+            button.textContent = "已复制";
+          }
+
+          window.setTimeout(() => {
+            button.textContent = "复制配置";
+          }, 1800);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -4,11 +4,9 @@
 
 ## 笔记列表
 
-完成第一份课堂笔记后，在此处添加标题和链接：
+- [2026-12-09 DeepSeek API、Codex CLI 与 GitHub 归档](2026-12-09-deepseek-api-codex-cli-github-skills.md)
 
-```markdown
-- [2026-12-07 神经网络基础](2026-12-07-神经网络基础.md)
-```
+可在 [`../index.html`](../index.html) 中浏览这两讲内容的网页版。
 
 ## 建议分类
 

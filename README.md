@@ -2,11 +2,25 @@
 
 本仓库用于归档人工智能课程的课堂笔记、概念整理、公式推导、代码示例和复习摘要，并通过 Git 管理每次修改的历史版本。
 
+## 网页版课程笔记
+
+[打开《人工智能应用｜第 1、2 讲课程学习笔记》](index.html)
+
+网页包含课程概述、两讲完整笔记、配置示例、Skills 辨析和个人学习小结，支持桌面端与移动端浏览。启用 GitHub Pages 后，可直接通过网页访问。
+
 ## 目录结构
 
+- [`index.html`](index.html)：第 1、2 讲课程笔记的可浏览网页版
 - [`notes/`](notes/)：按课程日期或主题存放 Markdown 笔记
 - [`notes/README.md`](notes/README.md)：课程笔记索引与命名约定
 - [`notes/00-课堂笔记模板.md`](notes/00-课堂笔记模板.md)：可复用的课堂笔记模板
+- [`notes/2026-12-09-deepseek-api-codex-cli-github-skills.md`](notes/2026-12-09-deepseek-api-codex-cli-github-skills.md)：第 1、2 讲 Markdown 学习笔记
+
+## GitHub Pages
+
+仓库包含 GitHub Actions 部署工作流。`main` 分支更新后，工作流会自动构建并发布网页。发布地址为：
+
+`https://yymmzxf01.github.io/ai-course-notes/`
 
 ## 记录约定
 
